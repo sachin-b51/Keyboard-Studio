@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en" class="theme-{{ initial_build.theme if initial_build else 'retro' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard Studio — Design, Hear &amp; Type</title>
+  <meta name="description" content="A playful single-page studio where you design a custom keyboard, hear its switches, test your typing speed, and share the build.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="theme-{{ initial_build.theme if initial_build else 'retro' }}">
+  <a class="skip-link" href="#vibe">Skip to customizer</a>
+
+  <!-- Top utility bar -->
+  <header class="topbar" aria-label="Studio controls">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-cap" aria-hidden="true">K</span>
+      <span class="brand-text">Keyboard Studio</span>
+    </a>
+    <div class="topbar-actions">
+      <span class="status-pill" id="active-summary" aria-live="polite">
+        <span id="summary-theme">Retro</span>
+        <span aria-hidden="true">&middot;</span>
+        <span id="summary-switch">Clicky</span>
+      </span>
+      <button type="button" class="icon-btn" id="mute-toggle" aria-pressed="false" aria-label="Mute keyboard sounds">
+        <span class="mute-icon" id="mute-icon" aria-hidden="true">🔊</span>
+        <span class="mute-label" id="mute-label">Sound on</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Right-side progress dots -->
+  <nav class="progress-dots" aria-label="Section navigation">
+    <a href="#hero" class="dot is-active" data-section="hero" aria-label="Hero"><span>Hero</span></a>
+    <a href="#vibe" class="dot" data-section="vibe" aria-label="Choose your vibe"><span>Vibe</span></a>
+    <a href="#exploded" class="dot" data-section="exploded" aria-label="Exploded view"><span>Layers</span></a>
+    <a href="#switches" class="dot" data-section="switches" aria-label="Hear the switches"><span>Switches</span></a>
+    <a href="#painter" class="dot" data-section="painter" aria-label="Keycap painter"><span>Paint</span></a>
+    <a href="#typing" class="dot" data-section="typing" aria-label="Typing challenge"><span>Type</span></a>
+    <a href="#build" class="dot" data-section="build" aria-label="Your build"><span>Save</span></a>
+  </nav>
+
+  <main>
+    <!-- Section 1: Hero -->
+    <section id="hero" class="section section-full section-hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          {% if initial_build %}
+          <p class="eyebrow">Shared build &middot; {{ initial_build.name }}</p>
+          {% else %}
+          <p class="eyebrow">Interactive Toy Studio</p>
+          {% endif %}
+          <h1 id="hero-title" class="hero-title">Design a keyboard you can feel.</h1>
+          <p class="hero-subtitle">
+            Pick a vibe, peel open the layers, hear every switch, paint the keycaps,
+            and race the 15-second clock. Type or tap any key right now.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#vibe" class="btn btn-primary" id="start-building-btn">Start building</a>
+            <a href="#typing" class="btn btn-secondary">Skip to typing test</a>
+          </div>
+          <p class="last-key-readout" aria-live="polite">
+            Last key: <strong id="last-key-badge">Ready</strong>
+          </p>
+        </div>
+
+        <div class="hero-stage" id="hero-stage">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="keyboard-tilt" id="hero-tilt">
+            <div class="keyboard-3d" id="hero-keyboard" role="group" aria-label="Interactive 3D hero keyboard"></div>
+          </div>
+          <p class="stage-hint">Try typing on your keyboard or tapping the keys above.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Choose your vibe -->
+    <section id="vibe" class="section section-vibe" aria-labelledby="vibe-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">02 &middot; Colourway</p>
+          <h2 id="vibe-title" class="section-title">Choose your vibe</h2>
+          <p class="section-lead">Six handcrafted themes. One click recolours the entire studio and carries forward to your build.</p>
+        </div>
+        <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Keyboard themes"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Exploded view -->
+    <section id="exploded" class="section section-exploded" aria-labelledby="exploded-title">
+      <div class="exploded-pin">
+        <div class="container exploded-layout">
+          <div class="section-head exploded-head">
+            <p class="eyebrow">03 &middot; Anatomy</p>
+            <h2 id="exploded-title" class="section-title">Exploded view</h2>
+            <p class="section-lead">Scroll to separate the keycaps, switches, mounting plate, and bottom case.</p>
+          </div>
+
+          <div class="exploded-stage-wrap">
+            <div class="exploded-labels exploded-labels-left" aria-hidden="true">
+              <div class="layer-label" data-layer="0">
+                <span class="layer-index">01</span>
+                <h3>PBT Keycaps</h3>
+                <p>Sculpted tops that carry your custom colours and resist shine.</p>
+              </div>
+              <div class="layer-label" data-layer="2">
+                <span class="layer-index">03</span>
+                <h3>Switch Plate</h3>
+                <p>Holds every switch square and shapes the acoustic bounce.</p>
+              </div>
+            </div>
+
+            <div class="exploded-stack" id="exploded-stack" role="img" aria-label="Exploded 3D diagram showing keycaps, switches, switch plate, and keyboard case">
+              <div class="ex-layer ex-keycaps" data-depth="0">
+                <div class="ex-mini-keys" aria-hidden="true"></div>
+              </div>
+              <div class="ex-layer ex-switches" data-depth="1">
+                <div class="ex-switch-grid" aria-hidden="true"></div>
+              </div>
+              <div class="ex-layer ex-plate" data-depth="2">
+                <div class="ex-plate-holes" aria-hidden="true"></div>
+              </div>
+              <div class="ex-layer ex-case" data-depth="3">
+                <div class="ex-case-bezel" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="exploded-labels exploded-labels-right" aria-hidden="true">
+              <div class="layer-label" data-layer="1">
+                <span class="layer-index">02</span>
+                <h3>Mechanical Switches</h3>
+                <p>The spring and stem engine that decides click, bump, or glide.</p>
+              </div>
+              <div class="layer-label" data-layer="3">
+                <span class="layer-index">04</span>
+                <h3>Acoustic Case</h3>
+                <p>Weighted shell that gives the board its deep, satisfying voice.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mobile-layer-caption" id="mobile-layer-caption" aria-live="polite">
+            <span class="layer-index" id="mobile-layer-index">01</span>
+            <strong id="mobile-layer-title">PBT Keycaps</strong>
+            <p id="mobile-layer-desc">Sculpted tops that carry your custom colours and resist shine.</p>
+          </div>
+
+          <div class="exploded-meter" aria-hidden="true">
+            <div class="exploded-meter-fill" id="exploded-meter-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Hear the switches -->
+    <section id="switches" class="section section-switches" aria-labelledby="switches-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">04 &middot; Feel &amp; Sound</p>
+          <h2 id="switches-title" class="section-title">Hear the switches</h2>
+          <p class="section-lead">Every click is synthesized live in your browser with the Web Audio API. Tap a card to audition and equip it.</p>
+        </div>
+        <div class="switch-grid" id="switch-grid" role="radiogroup" aria-label="Switch types">
+          <button type="button" class="switch-card is-selected" data-switch="clicky" role="radio" aria-checked="true">
+            <div class="switch-visual">
+              <span class="switch-stem stem-clicky" aria-hidden="true"></span>
+            </div>
+            <div class="switch-meta">
+              <h3>Clicky</h3>
+              <p class="switch-tag">Bright snap &middot; 60g</p>
+              <p class="switch-desc">Crisp mechanical jacket click with an unmistakable high-pitched pop.</p>
+            </div>
+            <span class="switch-action">Tap to hear</span>
+          </button>
+
+          <button type="button" class="switch-card" data-switch="tactile" role="radio" aria-checked="false">
+            <div class="switch-visual">
+              <span class="switch-stem stem-tactile" aria-hidden="true"></span>
+            </div>
+            <div class="switch-meta">
+              <h3>Tactile</h3>
+              <p class="switch-tag">Warm bump &middot; 55g</p>
+              <p class="switch-desc">A rounded mid-stroke thock you feel in your fingertips without the sharp click.</p>
+            </div>
+            <span class="switch-action">Tap to hear</span>
+          </button>
+
+          <button type="button" class="switch-card" data-switch="linear" role="radio" aria-checked="false">
+            <div class="switch-visual">
+              <span class="switch-stem stem-linear" aria-hidden="true"></span>
+            </div>
+            <div class="switch-meta">
+              <h3>Linear</h3>
+              <p class="switch-tag">Smooth glide &middot; 45g</p>
+              <p class="switch-desc">Silky straight travel with a soft, muted bottom-out built for speed.</p>
+            </div>
+            <span class="switch-action">Tap to hear</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Keycap painter -->
+    <section id="painter" class="section section-painter" aria-labelledby="painter-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">05 &middot; Custom Dye</p>
+          <h2 id="painter-title" class="section-title">Keycap painter</h2>
+          <p class="section-lead">Select a swatch colour, then tap any key to paint it. Undo a mistake or reset back to your theme.</p>
+        </div>
+
+        <div class="painter-layout">
+          <div class="painter-board-card">
+            <div class="keyboard-3d keyboard-painter" id="painter-keyboard" role="group" aria-label="Paintable keyboard"></div>
+            <p class="painter-tip">Active colour: <span id="active-color-code">#FF6F91</span> &middot; Painted keys: <span id="painted-count">0</span></p>
+          </div>
+
+          <aside class="palette-panel" aria-label="Colour palette and tools">
+            <div class="palette-swatches" id="palette-swatches" role="radiogroup" aria-label="Paint colours"></div>
+            <label class="custom-color-row" for="custom-color-input">
+              <span>Custom hex</span>
+              <input type="color" id="custom-color-input" value="#FF6F91" aria-label="Pick a custom hex colour">
+            </label>
+            <div class="palette-actions">
+              <button type="button" class="btn btn-secondary" id="undo-paint-btn" disabled>Undo</button>
+              <button type="button" class="btn btn-secondary" id="reset-paint-btn">Reset keys</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Typing challenge -->
+    <section id="typing" class="section section-typing" aria-labelledby="typing-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">06 &middot; Speed Test</p>
+          <h2 id="typing-title" class="section-title">15-second typing challenge</h2>
+          <p class="section-lead">Type the sentence below before the timer hits zero. Paste is blocked so every word counts.</p>
+        </div>
+
+        <div class="typing-card">
+          <div class="typing-stats" aria-live="polite">
+            <div class="stat-box">
+              <span class="stat-label">Time</span>
+              <strong class="stat-value" id="typing-timer">15s</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">WPM</span>
+              <strong class="stat-value" id="typing-wpm">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Accuracy</span>
+              <strong class="stat-value" id="typing-accuracy">100%</strong>
+            </div>
+          </div>
+
+          <div class="typing-prompt" id="typing-prompt" aria-label="Sentence to type"></div>
+
+          <div class="typing-input-row">
+            <label class="sr-only" for="typing-input">Type the sentence here</label>
+            <input
+              type="text"
+              id="typing-input"
+              class="text-input typing-input"
+              placeholder="Start typing here to begin the 15s timer..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            >
+            <button type="button" class="btn btn-secondary" id="typing-restart-btn">New sentence</button>
+          </div>
+
+          <p class="typing-feedback" id="typing-feedback" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Your build -->
+    <section id="build" class="section section-full section-build" aria-labelledby="build-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">07 &middot; Save &amp; Share</p>
+          <h2 id="build-title" class="section-title">Your build</h2>
+          <p class="section-lead">Give your keyboard a name, save it to SQLite, copy your share link, and check the top five scores.</p>
+        </div>
+
+        <div class="build-grid">
+          <div class="build-preview-card">
+            <div class="preview-header">
+              <h3 id="preview-name-label">{{ initial_build.name if initial_build else 'Untitled Studio Build' }}</h3>
+              <span class="preview-badge" id="preview-meta-badge">Retro &middot; Clicky</span>
+            </div>
+            <div class="keyboard-3d keyboard-preview" id="preview-keyboard" role="img" aria-label="Preview of your custom keyboard design"></div>
+          </div>
+
+          <div class="build-form-card">
+            <form id="save-build-form" novalidate>
+              <label class="field-label" for="build-name-input">Build name (1 to 30 characters)</label>
+              <input
+                type="text"
+                id="build-name-input"
+                class="text-input"
+                maxlength="30"
+                placeholder="e.g. Midnight Clicker"
+                value="{{ initial_build.name if initial_build else '' }}"
+                required
+              >
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="save-build-btn">Save my build</button>
+                <button type="button" class="btn btn-secondary" id="retry-save-btn" hidden>Try again</button>
+              </div>
+              <p class="form-message" id="save-message" aria-live="polite"></p>
+            </form>
+
+            <div class="share-box" id="share-box" {% if not initial_build %}hidden{% endif %}>
+              <label class="field-label" for="share-url-input">Share link</label>
+              <div class="share-row">
+                <input
+                  type="text"
+                  id="share-url-input"
+                  class="text-input"
+                  readonly
+                  value="{{ url_for('view_build', slug=initial_build.slug, _external=True) if initial_build else '' }}"
+                >
+                <button type="button" class="btn btn-secondary" id="copy-link-btn">Copy link</button>
+              </div>
+            </div>
+
+            <div class="start-over-box">
+              <button type="button" class="link-btn" id="start-over-btn">Start over</button>
+              <div class="confirm-strip" id="start-over-confirm" hidden>
+                <span>Clear your unsaved design?</span>
+                <button type="button" class="btn btn-danger-sm" id="confirm-reset-btn">Yes, reset</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cancel-reset-btn">Keep it</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="scores-card">
+            <div class="scores-head">
+              <h3>Top typing scores</h3>
+              <span class="scores-sub">Fastest 15s runs</span>
+            </div>
+            <ol class="scores-list" id="scores-list">
+              {% for score in top_scores %}
+              <li class="score-row">
+                <span class="score-rank">#{{ loop.index }}</span>
+                <span class="score-name">{{ score.build_name }}</span>
+                <span class="score-metrics"><strong>{{ '%.1f'|format(score.wpm) }} WPM</strong> &middot; {{ '%.0f'|format(score.accuracy) }}%</span>
+              </li>
+              {% else %}
+              <li class="score-empty">No scores yet. Finish the 15-second challenge to claim #1!</li>
+              {% endfor %}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Keyboard Studio &middot; Built with Python, Flask, SQLite, CSS 3D &amp; Web Audio API.</p>
+      <a href="#hero" class="link-btn">Back to top</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script>
+    window.KEYBOARD_STUDIO_INIT = {{ {
+      "initialBuild": initial_build,
+      "topScores": top_scores
+    } | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/sound.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/themes.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/keyboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/scroll.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/save.js') }}" defer></script>
+</body>
+</html>
