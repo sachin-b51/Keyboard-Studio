@@ -1,3 +1,4 @@
+{% load static %}
 <!doctype html>
 <html lang="en" class="theme-retro">
 <head>
@@ -7,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body class="theme-retro">
   <main class="not-found-page">
@@ -20,7 +21,7 @@
       <p>That page or share link does not exist yet.</p>
       {% endif %}
       <div class="hero-cta-row" style="justify-content: center;">
-        <a href="{{ url_for('home') }}" class="btn btn-primary">Start a new build</a>
+        <a href="{% url 'home' %}" class="btn btn-primary">Start a new build</a>
       </div>
     </div>
   </main>

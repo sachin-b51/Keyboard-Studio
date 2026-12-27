@@ -1,5 +1,6 @@
+{% load static %}
 <!doctype html>
-<html lang="en" class="theme-{{ initial_build.theme if initial_build else 'retro' }}">
+<html lang="en" class="theme-{% if initial_build %}{{ initial_build.theme }}{% else %}retro{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,14 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
-<body class="theme-{{ initial_build.theme if initial_build else 'retro' }}">
+<body class="theme-{% if initial_build %}{{ initial_build.theme }}{% else %}retro{% endif %}">
   <a class="skip-link" href="#vibe">Skip to customizer</a>
 
   <!-- Top utility bar -->
   <header class="topbar" aria-label="Studio controls">
-    <a class="brand" href="{{ url_for('home') }}">
+    <a class="brand" href="{% url 'home' %}">
       <span class="brand-cap" aria-hidden="true">K</span>
       <span class="brand-text">Keyboard Studio</span>
     </a>
@@ -292,7 +293,7 @@
         <div class="build-grid">
           <div class="build-preview-card">
             <div class="preview-header">
-              <h3 id="preview-name-label">{{ initial_build.name if initial_build else 'Untitled Studio Build' }}</h3>
+              <h3 id="preview-name-label">{% if initial_build %}{{ initial_build.name }}{% else %}Untitled Studio Build{% endif %}</h3>
               <span class="preview-badge" id="preview-meta-badge">Retro &middot; Clicky</span>
             </div>
             <div class="keyboard-3d keyboard-preview" id="preview-keyboard" role="img" aria-label="Preview of your custom keyboard design"></div>
@@ -307,7 +308,7 @@
                 class="text-input"
                 maxlength="30"
                 placeholder="e.g. Midnight Clicker"
-                value="{{ initial_build.name if initial_build else '' }}"
+                value="{% if initial_build %}{{ initial_build.name }}{% endif %}"
                 required
               >
               <div class="form-actions">
@@ -325,7 +326,7 @@
                   id="share-url-input"
                   class="text-input"
                   readonly
-                  value="{{ url_for('view_build', slug=initial_build.slug, _external=True) if initial_build else '' }}"
+                  value="{% if initial_build %}{{ share_url }}{% endif %}"
                 >
                 <button type="button" class="btn btn-secondary" id="copy-link-btn">Copy link</button>
               </div>
@@ -349,11 +350,11 @@
             <ol class="scores-list" id="scores-list">
               {% for score in top_scores %}
               <li class="score-row">
-                <span class="score-rank">#{{ loop.index }}</span>
+                <span class="score-rank">#{{ forloop.counter }}</span>
                 <span class="score-name">{{ score.build_name }}</span>
-                <span class="score-metrics"><strong>{{ '%.1f'|format(score.wpm) }} WPM</strong> &middot; {{ '%.0f'|format(score.accuracy) }}%</span>
+                <span class="score-metrics"><strong>{{ score.wpm|floatformat:1 }} WPM</strong> &middot; {{ score.accuracy|floatformat:0 }}%</span>
               </li>
-              {% else %}
+              {% empty %}
               <li class="score-empty">No scores yet. Finish the 15-second challenge to claim #1!</li>
               {% endfor %}
             </ol>
@@ -365,7 +366,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>Keyboard Studio &middot; Built with Python, Flask, SQLite, CSS 3D &amp; Web Audio API.</p>
+      <p>Keyboard Studio &middot; Built with Python, Django, SQLite, CSS 3D &amp; Web Audio API.</p>
       <a href="#hero" class="link-btn">Back to top</a>
     </div>
   </footer>
@@ -373,17 +374,17 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
+  {{ studio_init|json_script:"studio-init-data" }}
   <script>
-    window.KEYBOARD_STUDIO_INIT = {{ {
-      "initialBuild": initial_build,
-      "topScores": top_scores
-    } | tojson }};
+    window.KEYBOARD_STUDIO_INIT = JSON.parse(
+      document.getElementById("studio-init-data").textContent
+    );
   </script>
-  <script src="{{ url_for('static', filename='js/sound.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/themes.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/keyboard.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/scroll.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/save.js') }}" defer></script>
+  <script src="{% static 'js/sound.js' %}" defer></script>
+  <script src="{% static 'js/themes.js' %}" defer></script>
+  <script src="{% static 'js/keyboard.js' %}" defer></script>
+  <script src="{% static 'js/scroll.js' %}" defer></script>
+  <script src="{% static 'js/typing.js' %}" defer></script>
+  <script src="{% static 'js/save.js' %}" defer></script>
 </body>
 </html>
