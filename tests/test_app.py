@@ -7,6 +7,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+from unittest.mock import patch
+
+import db
 from app import create_app
 
 
@@ -125,6 +128,51 @@ class KeyboardStudioTestCase(unittest.TestCase):
         self.assertEqual(scores[2]["wpm"], 88.0)
         self.assertEqual(scores[3]["wpm"], 74.8)
         self.assertEqual(scores[4]["wpm"], 63.2)
+
+    def test_serverless_env_uses_temp_db_path(self):
+        with patch.dict(os.environ, {"VERCEL": "1"}, clear=False):
+            os.environ.pop("DATABASE_PATH", None)
+            path = db.get_default_db_path()
+            self.assertEqual(path.name, "keyboard_studio.db")
+            self.assertNotEqual(path.parent, db.BASE_DIR)
+
+    def test_database_path_env_overrides_default(self):
+        custom = os.path.join(os.path.dirname(self.db_path), "custom_env.db")
+        with patch.dict(os.environ, {"DATABASE_PATH": custom}, clear=False):
+            self.assertEqual(str(db.get_default_db_path()), custom)
+
+    def test_ephemeral_db_reinitializes_if_removed(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ephemeral_path = os.path.join(tmpdir, "ephemeral.db")
+            temp_app = create_app({"TESTING": True, "DATABASE": ephemeral_path})
+            client = temp_app.test_client()
+            os.remove(ephemeral_path)
+
+            response = client.get("/")
+            self.assertEqual(response.status_code, 200)
+            scores_res = client.get("/api/scores")
+            self.assertEqual(scores_res.status_code, 200)
+            self.assertEqual(scores_res.get_json()["scores"], [])
+
+    def test_proxy_headers_generate_https_share_url(self):
+        payload = {
+            "name": "Vercel Board",
+            "theme": "ocean",
+            "switch_type": "linear",
+            "keycaps": {},
+        }
+        res = self.client.post(
+            "/api/builds",
+            json=payload,
+            headers={
+                "X-Forwarded-Proto": "https",
+                "X-Forwarded-Host": "keyboard-studio-vert.vercel.app",
+            },
+        )
+        self.assertEqual(res.status_code, 201)
+        self.assertTrue(
+            res.get_json()["url"].startswith("https://keyboard-studio-vert.vercel.app/b/")
+        )
 
 
 if __name__ == "__main__":

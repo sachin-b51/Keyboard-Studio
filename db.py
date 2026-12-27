@@ -2,27 +2,61 @@
 
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
 import secrets
 import sqlite3
+import tempfile
+import threading
 
 BASE_DIR = Path(__file__).resolve().parent
 SCHEMA_PATH = BASE_DIR / "schema.sql"
-DEFAULT_DB_PATH = BASE_DIR / "keyboard_studio.db"
+_INIT_LOCK = threading.Lock()
+
+
+def get_default_db_path():
+    """Return the SQLite path, using a writable temp dir on serverless hosts."""
+    env_path = os.environ.get("DATABASE_PATH")
+    if env_path:
+        return Path(env_path)
+    if (
+        os.environ.get("VERCEL")
+        or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+        or not os.access(BASE_DIR, os.W_OK)
+    ):
+        return Path(tempfile.gettempdir()) / "keyboard_studio.db"
+    return BASE_DIR / "keyboard_studio.db"
+
+
+DEFAULT_DB_PATH = get_default_db_path()
 
 
 def get_connection(db_path):
     """Open a SQLite connection with row dictionary access enabled."""
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
 
+def ensure_db(db_path):
+    """Initialize the database file if it is missing or empty."""
+    if str(db_path) == ":memory:":
+        return
+    db_file = Path(db_path)
+    if not db_file.exists() or db_file.stat().st_size == 0:
+        with _INIT_LOCK:
+            if not db_file.exists() or db_file.stat().st_size == 0:
+                init_db(db_path)
+
+
 def init_db(db_path):
     """Create database tables from schema.sql if they do not exist."""
     schema_sql = SCHEMA_PATH.read_text(encoding="utf-8")
+    db_file = Path(db_path)
+    if str(db_path) != ":memory:":
+        db_file.parent.mkdir(parents=True, exist_ok=True)
     conn = get_connection(db_path)
     try:
         conn.executescript(schema_sql)

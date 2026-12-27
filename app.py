@@ -1,6 +1,9 @@
 """Flask application and API routes for Keyboard Studio."""
 
+from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 import db
 from validators import (
@@ -10,17 +13,29 @@ from validators import (
     validate_score_payload,
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+
 
 def create_app(test_config=None):
     """Create and configure the Keyboard Studio Flask application."""
-    app = Flask(__name__)
-    app.config["DATABASE"] = str(db.DEFAULT_DB_PATH)
+    app = Flask(
+        __name__,
+        template_folder=str(BASE_DIR / "templates"),
+        static_folder=str(BASE_DIR / "static"),
+    )
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+    app.config["DATABASE"] = str(db.get_default_db_path())
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # 64 KB safety limit
 
     if test_config:
         app.config.update(test_config)
 
     db.init_db(app.config["DATABASE"])
+
+    @app.before_request
+    def _ensure_database():
+        """Recreate the SQLite schema if ephemeral temp storage was cleared."""
+        db.ensure_db(app.config["DATABASE"])
 
     @app.get("/")
     def home():
